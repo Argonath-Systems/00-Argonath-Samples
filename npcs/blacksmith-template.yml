@@ -1,0 +1,197 @@
+# =============================================================================
+# NPC Template: Dwarven Blacksmith
+# =============================================================================
+# This is a complete example of an NPC definition that can be loaded
+# via NPCDefinitionParser.
+#
+# Usage:
+#   NPCDefinitionParser parser = new NPCDefinitionParser();
+#   NPCDefinition npc = parser.parse("blacksmith_thorin", configMap);
+# =============================================================================
+
+# Core Identity
+display_name: "Thorin Ironforge"
+profession: blacksmith
+wealth_level: 3
+backstory: >
+  A skilled dwarven craftsman who learned his trade in the mountain forges
+  of his ancestors. Now he serves the village, creating tools and weapons
+  of exceptional quality. His prices are fair, but his standards are exacting.
+dialog_tree: dialogs/npcs/blacksmith_thorin
+
+# Flags
+invulnerable: false
+interactable: true
+
+# Multi-Layered Origin
+origin:
+  geographic: city
+  cultural: dwarven
+  social: artisan
+  religious: secular
+  occupational: craftsman
+
+# Personality Traits
+personality_traits:
+  - hardworking
+  - perfectionist
+  - gruff
+  - honest
+
+# Appearance Configuration
+appearance:
+  entity_type: hytale:dwarf
+  skin: skins/npcs/dwarf_blacksmith_male
+  model_variant: burly
+  scale: 0.9
+  glowing: false
+  nametag_color: "§6"
+  
+  # Equipment
+  equipment:
+    mainhand: item:blacksmith_hammer
+    offhand: item:tongs
+    head: item:leather_cap
+    chest: item:leather_apron
+    legs: item:work_pants
+    feet: item:work_boots
+  
+  # Custom visual data
+  custom_data:
+    beard_style: long_braided
+    hair_color: auburn
+    eye_color: brown
+    skin_tone: tan
+
+# Sound Behavior
+sounds:
+  on_interact: npc:dwarf_greet
+  on_hit: npc:dwarf_pain
+  on_death: npc:dwarf_death
+  on_spawn: npc:anvil_ring
+  volume: 0.8
+  pitch_variation: 0.15
+  
+  # Ambient sounds (played periodically)
+  ambient:
+    hammering:
+      sound_id: npc:blacksmith_hammering
+      volume: 0.6
+      min_interval: 30
+      max_interval: 90
+    humming:
+      sound_id: npc:dwarf_humming
+      volume: 0.3
+      min_interval: 60
+      max_interval: 180
+
+# Movement Behavior
+movement:
+  style: WALK
+  base_speed: 0.8
+  speed_variation: 0.1
+  can_sprint: false
+  can_crouch: false
+  
+  # Wander around the forge
+  wander:
+    enabled: true
+    radius: 5.0
+    min_wait_seconds: 10
+    max_wait_seconds: 30
+    stay_in_area: true
+    home_position:
+      x: 100.5
+      y: 64.0
+      z: 200.5
+
+# Animation Behavior
+animations:
+  idle: anim:dwarf_idle
+  walk: anim:dwarf_walk
+  interact: anim:dwarf_greet
+  work: anim:dwarf_hammering
+  death: anim:dwarf_death
+  
+  # Custom animations
+  custom:
+    wave:
+      animation_id: anim:dwarf_wave
+      trigger: ON_INTERACT
+      chance: 0.3
+    fidget:
+      animation_id: anim:dwarf_scratch_beard
+      trigger: RANDOM
+      chance: 0.2
+      cooldown_seconds: 60
+    examine:
+      animation_id: anim:dwarf_examine_item
+      trigger: ON_TRADE
+      chance: 1.0
+
+# Loot Configuration
+loot:
+  loot_table: loot:npcs/blacksmith_dwarf
+  drop_rate_modifier: 1.0
+  luck_influence: 0.5
+  drops_on_death: true
+  drops_on_pickpocket: false
+  
+  # Guaranteed drops
+  guaranteed:
+    - item_id: item:blacksmith_hammer
+      quantity: 1
+    - item_id: item:gold_coin
+      min_quantity: 10
+      max_quantity: 25
+  
+  # Conditional/chance drops
+  conditional:
+    - item_id: item:iron_ingot
+      quantity: 3
+      base_chance: 0.5
+    - item_id: item:rare_ore
+      quantity: 1
+      base_chance: 0.05
+      condition: condition:full_moon
+
+# Spawn Configuration
+spawn:
+  world: overworld
+  x: 100.5
+  y: 64.0
+  z: 200.5
+  yaw: 90.0
+  pitch: 0.0
+  type: RESPAWNING
+  respawn_delay: 600
+  persistent: true
+  spawn_group: village_market_npcs
+
+# Schedule (Optional - for schedule-based behavior)
+schedule:
+  - time: "06:00"
+    action: WAKE_UP
+    location: { x: 95, y: 64, z: 195 }
+  - time: "07:00"
+    action: WORK
+    location: { x: 100.5, y: 64, z: 200.5 }
+  - time: "12:00"
+    action: BREAK
+    location: { x: 110, y: 64, z: 190 }
+  - time: "13:00"
+    action: WORK
+    location: { x: 100.5, y: 64, z: 200.5 }
+  - time: "18:00"
+    action: REST
+    location: { x: 90, y: 64, z: 210 }
+  - time: "21:00"
+    action: SLEEP
+    location: { x: 95, y: 64, z: 195 }
+
+# Trade Configuration (if merchant)
+trade:
+  enabled: true
+  trade_list: trades/blacksmith_basic
+  restock_interval: 3600
+  reputation_required: 0

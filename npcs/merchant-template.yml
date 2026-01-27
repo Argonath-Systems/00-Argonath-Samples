@@ -1,0 +1,171 @@
+# =============================================================================
+# NPC Template: Traveling Merchant
+# =============================================================================
+# A wealthy foreign merchant who travels between towns selling exotic goods.
+# =============================================================================
+
+# Core Identity
+display_name: "Marcus the Merchant"
+profession: merchant
+wealth_level: 4
+backstory: >
+  A shrewd trader from distant lands, Marcus has made his fortune 
+  importing rare silks, spices, and curiosities. His caravan is always
+  stocked with items you won't find anywhere else - for the right price.
+dialog_tree: dialogs/npcs/merchant_marcus
+
+# Flags
+invulnerable: false
+interactable: true
+
+# Multi-Layered Origin
+origin:
+  geographic: foreign
+  cultural: byzantine
+  social: merchant
+  religious: secular
+  occupational: trader
+
+# Personality Traits
+personality_traits:
+  - cunning
+  - charming
+  - greedy
+  - worldly
+
+# Appearance Configuration
+appearance:
+  entity_type: hytale:human
+  skin: skins/npcs/merchant_exotic_male
+  model_variant: slim
+  scale: 1.0
+  glowing: false
+  nametag_color: "§e"
+  
+  equipment:
+    mainhand: item:coin_purse
+    head: item:merchant_turban
+    chest: item:silk_robe
+    legs: item:fine_pants
+    feet: item:leather_sandals
+  
+  custom_data:
+    beard_style: trimmed
+    hair_color: black
+    eye_color: dark_brown
+    skin_tone: olive
+    jewelry: gold_rings
+
+# Sound Behavior
+sounds:
+  on_interact: npc:merchant_greeting
+  on_hit: npc:human_pain
+  on_death: npc:human_death
+  volume: 1.0
+  pitch_variation: 0.1
+  
+  ambient:
+    coin_jingle:
+      sound_id: npc:coins_jingle
+      volume: 0.4
+      min_interval: 45
+      max_interval: 120
+
+# Movement Behavior
+movement:
+  style: WALK
+  base_speed: 1.0
+  can_sprint: true
+  can_crouch: false
+  
+  # Patrol between market stalls
+  patrol:
+    path_id: path:market_square_loop
+    loop: true
+    pause_at_points: true
+    pause_duration: 30
+
+# Animation Behavior
+animations:
+  idle: anim:human_idle_merchant
+  walk: anim:human_walk_casual
+  interact: anim:human_bow
+  death: anim:human_death
+  
+  custom:
+    show_wares:
+      animation_id: anim:merchant_present_item
+      trigger: ON_TRADE
+      chance: 1.0
+    count_coins:
+      animation_id: anim:merchant_count_coins
+      trigger: RANDOM
+      chance: 0.2
+      cooldown_seconds: 90
+
+# Loot Configuration
+loot:
+  loot_table: loot:npcs/merchant_wealthy
+  drop_rate_modifier: 1.2
+  luck_influence: 1.0
+  drops_on_death: true
+  drops_on_pickpocket: true
+  
+  guaranteed:
+    - item_id: item:gold_coin
+      min_quantity: 50
+      max_quantity: 100
+    - item_id: item:trade_ledger
+      quantity: 1
+  
+  conditional:
+    - item_id: item:rare_spice
+      quantity: 1
+      base_chance: 0.3
+    - item_id: item:exotic_silk
+      quantity: 1
+      base_chance: 0.2
+    - item_id: item:treasure_map
+      quantity: 1
+      base_chance: 0.02
+
+# Spawn Configuration
+spawn:
+  world: overworld
+  x: 150.5
+  y: 64.0
+  z: 220.5
+  yaw: 180.0
+  pitch: 0.0
+  type: RESPAWNING
+  respawn_delay: 1800
+  persistent: true
+  spawn_group: market_merchants
+
+# Schedule
+schedule:
+  - time: "08:00"
+    action: ARRIVE
+    location: { x: 150, y: 64, z: 220 }
+  - time: "09:00"
+    action: TRADE
+    location: { x: 155, y: 64, z: 225 }
+  - time: "18:00"
+    action: PACK_UP
+    location: { x: 150, y: 64, z: 220 }
+  - time: "19:00"
+    action: LEAVE
+    location: null  # Despawns
+
+# Trade Configuration
+trade:
+  enabled: true
+  trade_list: trades/merchant_exotic
+  restock_interval: 7200
+  reputation_required: 100
+  
+  # Dynamic pricing based on supply
+  dynamic_pricing:
+    enabled: true
+    min_multiplier: 0.8
+    max_multiplier: 2.0
