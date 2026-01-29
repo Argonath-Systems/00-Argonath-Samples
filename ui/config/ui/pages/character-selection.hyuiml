@@ -1,0 +1,339 @@
+<!--
+    Character Selection Screen - HYUIML Example
+    ============================================
+    
+    This file demonstrates the Character Selection UI for race/class selection
+    using HYUIML markup. It supports hot-reload during development.
+    
+    Features:
+      - Multi-step character creation (Race → Class → Appearance → Name)
+      - Preview panel for selected options
+      - Responsive grid layout for selections
+    
+    Usage:
+      UnifiedUIManager.getInstance().initDevMode(DevModeConfig.development());
+      Supplier<String> html = UnifiedUIManager.getInstance()
+          .createUISupplier("character-selection", "config/ui/pages/character-selection.hyuiml");
+      PageBuilder.pageForPlayer(playerRef).fromHtml(html.get()).open(store);
+    
+    Command to reload:
+      /uireload character-selection
+    
+    Author: Argonath Systems
+    Version: 1.0.0
+-->
+
+<style>
+    /* === Character Selection Styles === */
+    
+    .character-creation-container {
+        anchor-width: 800;
+        anchor-height: 600;
+    }
+    
+    /* Step Indicator */
+    .step-indicator {
+        layout-mode: Left;
+        gap: 8;
+        padding: 16;
+        background-color: rgba(0, 0, 0, 0.3);
+    }
+    
+    .step {
+        layout-mode: Left;
+        gap: 4;
+        padding: 8 16;
+        background-color: rgba(50, 50, 60, 0.5);
+        color: #888888;
+    }
+    
+    .step.active {
+        background-color: rgba(201, 170, 113, 0.3);
+        border-bottom: 2px solid #c9aa71;
+        color: #c9aa71;
+    }
+    
+    .step.completed {
+        background-color: rgba(100, 150, 100, 0.3);
+        color: #90ee90;
+    }
+    
+    .step-number {
+        anchor-width: 24;
+        anchor-height: 24;
+        font-size: 12;
+        font-weight: bold;
+        text-align: center;
+    }
+    
+    .step-label {
+        font-size: 12;
+    }
+    
+    /* Main Content Area */
+    .creation-content {
+        layout-mode: Left;
+        flex-weight: 1;
+        gap: 16;
+        padding: 16;
+    }
+    
+    /* Selection Panel (Left) */
+    .selection-panel {
+        flex-weight: 60;
+        layout-mode: Top;
+        gap: 12;
+    }
+    
+    .section-title {
+        font-size: 18;
+        font-weight: bold;
+        color: #c9aa71;
+        margin-bottom: 8;
+    }
+    
+    .race-grid {
+        layout-mode: Left;
+        gap: 12;
+        flex-wrap: wrap;
+    }
+    
+    .race-option {
+        layout-mode: Top;
+        anchor-width: 120;
+        anchor-height: 140;
+        padding: 8;
+        background-color: rgba(40, 40, 50, 0.8);
+        gap: 4;
+    }
+    
+    .race-option:hover {
+        background-color: rgba(60, 60, 70, 0.9);
+        border-color: #c9aa71;
+    }
+    
+    .race-option.selected {
+        background-color: rgba(201, 170, 113, 0.2);
+        border: 2px solid #c9aa71;
+    }
+    
+    .race-icon {
+        anchor-width: 64;
+        anchor-height: 64;
+        anchor-horizontal-center: 0;
+    }
+    
+    .race-name {
+        font-size: 12;
+        font-weight: bold;
+        color: #ffffff;
+        text-align: center;
+    }
+    
+    .race-faction {
+        font-size: 10;
+        color: #888888;
+        text-align: center;
+    }
+    
+    /* Preview Panel (Right) */
+    .preview-panel {
+        flex-weight: 40;
+        layout-mode: Top;
+        background-color: rgba(30, 30, 40, 0.9);
+        padding: 16;
+        gap: 12;
+    }
+    
+    .preview-image {
+        anchor-width: 200;
+        anchor-height: 250;
+        anchor-horizontal-center: 0;
+        background-color: rgba(20, 20, 30, 1);
+    }
+    
+    .preview-title {
+        font-size: 16;
+        font-weight: bold;
+        color: #c9aa71;
+        text-align: center;
+    }
+    
+    .preview-description {
+        font-size: 11;
+        color: #cccccc;
+        text-align: center;
+        line-height: 1.4;
+    }
+    
+    .race-stats {
+        layout-mode: Top;
+        gap: 4;
+        margin-top: 8;
+    }
+    
+    .stat-row {
+        layout-mode: Left;
+        gap: 8;
+    }
+    
+    .stat-label {
+        flex-weight: 1;
+        font-size: 10;
+        color: #888888;
+    }
+    
+    .stat-value {
+        font-size: 10;
+        color: #90ee90;
+    }
+    
+    .stat-value.negative {
+        color: #ff6b6b;
+    }
+    
+    /* Navigation Footer */
+    .creation-footer {
+        layout-mode: Left;
+        gap: 16;
+        padding: 16;
+        background-color: rgba(0, 0, 0, 0.3);
+    }
+    
+    .footer-spacer {
+        flex-weight: 1;
+    }
+    
+    .btn-back {
+        anchor-width: 120;
+    }
+    
+    .btn-next {
+        anchor-width: 120;
+    }
+    
+    .btn-confirm {
+        anchor-width: 160;
+        background-color: #4a7c4a;
+    }
+</style>
+
+<!-- Character Selection Page -->
+<div class="page-overlay">
+    <div class="container character-creation-container" data-hyui-title="Character Creation">
+        <div class="container-contents">
+            
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step active" id="step-1">
+                    <span class="step-number">1</span>
+                    <p class="step-label">Race</p>
+                </div>
+                <div class="step" id="step-2">
+                    <span class="step-number">2</span>
+                    <p class="step-label">Class</p>
+                </div>
+                <div class="step" id="step-3">
+                    <span class="step-number">3</span>
+                    <p class="step-label">Appearance</p>
+                </div>
+                <div class="step" id="step-4">
+                    <span class="step-number">4</span>
+                    <p class="step-label">Name</p>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="creation-content">
+                
+                <!-- Selection Panel -->
+                <div class="selection-panel">
+                    <p class="section-title">Choose Your Race</p>
+                    
+                    <div class="race-grid">
+                        <!-- Race: Human -->
+                        <div class="race-option selected" id="select-race-human">
+                            <div class="race-icon"></div>
+                            <p class="race-name">Human</p>
+                            <p class="race-faction">Free Peoples</p>
+                        </div>
+                        
+                        <!-- Race: Elf -->
+                        <div class="race-option" id="select-race-elf">
+                            <div class="race-icon"></div>
+                            <p class="race-name">Elf</p>
+                            <p class="race-faction">Free Peoples</p>
+                        </div>
+                        
+                        <!-- Race: Dwarf -->
+                        <div class="race-option" id="select-race-dwarf">
+                            <div class="race-icon"></div>
+                            <p class="race-name">Dwarf</p>
+                            <p class="race-faction">Free Peoples</p>
+                        </div>
+                        
+                        <!-- Race: Hobbit -->
+                        <div class="race-option" id="select-race-hobbit">
+                            <div class="race-icon"></div>
+                            <p class="race-name">Hobbit</p>
+                            <p class="race-faction">Free Peoples</p>
+                        </div>
+                        
+                        <!-- Race: Orc (Evil) -->
+                        <div class="race-option" id="select-race-orc">
+                            <div class="race-icon"></div>
+                            <p class="race-name">Orc</p>
+                            <p class="race-faction">Forces of Shadow</p>
+                        </div>
+                        
+                        <!-- Race: Uruk-hai -->
+                        <div class="race-option" id="select-race-uruk">
+                            <div class="race-icon"></div>
+                            <p class="race-name">Uruk-hai</p>
+                            <p class="race-faction">Forces of Shadow</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Preview Panel -->
+                <div class="preview-panel">
+                    <div class="preview-image"></div>
+                    <p class="preview-title">Human</p>
+                    <p class="preview-description">
+                        The race of Men, mortal but resilient. Humans 
+                        are versatile and can adapt to any role. 
+                        Their kingdoms span from Gondor to the North.
+                    </p>
+                    
+                    <div class="race-stats">
+                        <div class="stat-row">
+                            <p class="stat-label">Strength</p>
+                            <p class="stat-value">+5</p>
+                        </div>
+                        <div class="stat-row">
+                            <p class="stat-label">Agility</p>
+                            <p class="stat-value">+3</p>
+                        </div>
+                        <div class="stat-row">
+                            <p class="stat-label">Intelligence</p>
+                            <p class="stat-value">+2</p>
+                        </div>
+                        <div class="stat-row">
+                            <p class="stat-label">Endurance</p>
+                            <p class="stat-value">+4</p>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- Navigation Footer -->
+            <div class="creation-footer">
+                <button id="btn-back" class="btn-back back-button" disabled>Back</button>
+                <div class="footer-spacer"></div>
+                <button id="btn-next" class="btn-next">Next: Class →</button>
+            </div>
+            
+        </div>
+    </div>
+</div>

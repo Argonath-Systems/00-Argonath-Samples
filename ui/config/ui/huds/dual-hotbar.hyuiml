@@ -1,0 +1,312 @@
+<!--
+    Dual Hotbar HUD - HYUIML Example
+    =================================
+    
+    This file demonstrates a Dual Hotbar HUD with primary and secondary
+    action bars using HYUIML markup. Supports hot-reload during development.
+    
+    Features:
+      - Primary action bar (1-9 keys)
+      - Secondary action bar (Shift+1-9 or custom keybinds)
+      - Toggle button to show/hide secondary bar
+      - Cooldown overlays
+      - Stack count display
+    
+    Usage:
+      UnifiedUIManager.getInstance().initDevMode(DevModeConfig.development());
+      Supplier<String> html = UnifiedUIManager.getInstance()
+          .createUISupplier("dual-hotbar", "config/ui/huds/dual-hotbar.hyuiml");
+      HudBuilder.forPlayer(playerRef).fromHtml(html.get()).build(store);
+    
+    Command to reload:
+      /uireload dual-hotbar
+    
+    Author: Argonath Systems
+    Version: 1.0.0
+-->
+
+<style>
+    /* === Dual Hotbar HUD Styles === */
+    
+    .dual-hotbar-container {
+        layout-mode: Top;
+        anchor-bottom: 20;
+        anchor-horizontal-center: 0;
+        gap: 4;
+    }
+    
+    /* Secondary Hotbar (Top) */
+    .secondary-hotbar {
+        layout-mode: Left;
+        gap: 2;
+        anchor-horizontal-center: 0;
+        opacity: 0.85;
+    }
+    
+    .secondary-hotbar.hidden {
+        visibility: hidden;
+    }
+    
+    /* Primary Hotbar (Bottom) */
+    .primary-hotbar {
+        layout-mode: Left;
+        gap: 2;
+        anchor-horizontal-center: 0;
+    }
+    
+    /* Hotbar Slot Base */
+    .hotbar-slot {
+        anchor-width: 48;
+        anchor-height: 48;
+        background-color: rgba(20, 20, 30, 0.8);
+        border: 2px solid #444444;
+        position: relative;
+    }
+    
+    .hotbar-slot:hover {
+        border-color: #c9aa71;
+    }
+    
+    .hotbar-slot.selected {
+        border-color: #ffd700;
+        border-width: 3px;
+    }
+    
+    .hotbar-slot.on-cooldown {
+        opacity: 0.5;
+    }
+    
+    /* Slot Content */
+    .slot-icon {
+        anchor-width: 40;
+        anchor-height: 40;
+        anchor-horizontal-center: 0;
+        anchor-vertical-center: 0;
+    }
+    
+    .slot-keybind {
+        font-size: 10;
+        color: #888888;
+        anchor-top: 2;
+        anchor-left: 2;
+        position: absolute;
+    }
+    
+    .secondary-hotbar .slot-keybind {
+        color: #c9aa71;
+    }
+    
+    .slot-stack {
+        font-size: 10;
+        font-weight: bold;
+        color: #ffffff;
+        anchor-bottom: 2;
+        anchor-right: 2;
+        position: absolute;
+        text-shadow: 1px 1px 0 #000000;
+    }
+    
+    /* Cooldown Overlay */
+    .cooldown-overlay {
+        anchor-full: 0;
+        background-color: rgba(0, 0, 0, 0.6);
+        position: absolute;
+    }
+    
+    .cooldown-text {
+        font-size: 16;
+        font-weight: bold;
+        color: #ff6b6b;
+        anchor-horizontal-center: 0;
+        anchor-vertical-center: 0;
+    }
+    
+    /* Toggle Button */
+    .toggle-secondary {
+        anchor-width: 24;
+        anchor-height: 24;
+        background-color: rgba(40, 40, 50, 0.8);
+        border: 1px solid #555555;
+        font-size: 12;
+        color: #888888;
+    }
+    
+    .toggle-secondary:hover {
+        background-color: rgba(60, 60, 70, 0.9);
+        border-color: #c9aa71;
+        color: #c9aa71;
+    }
+    
+    .toggle-secondary.active {
+        background-color: rgba(201, 170, 113, 0.3);
+        color: #c9aa71;
+    }
+    
+    /* Experience/Resource Bar */
+    .resource-bar-container {
+        layout-mode: Top;
+        anchor-width: 460;
+        anchor-horizontal-center: 0;
+        margin-top: 4;
+        gap: 2;
+    }
+    
+    .resource-bar {
+        anchor-width: 100%;
+        anchor-height: 6;
+        background-color: rgba(20, 20, 30, 0.8);
+    }
+    
+    .resource-fill {
+        anchor-height: 100%;
+        background-color: #4a90d9;
+    }
+    
+    .resource-fill.xp {
+        background-color: #90ee90;
+    }
+    
+    .resource-fill.mana {
+        background-color: #6b8cff;
+    }
+    
+    .resource-fill.stamina {
+        background-color: #ffc857;
+    }
+</style>
+
+<!-- Dual Hotbar HUD -->
+<div class="dual-hotbar-container" data-hyui-layer="hud">
+    
+    <!-- Secondary Hotbar (Abilities/Skills) -->
+    <div class="secondary-hotbar" id="secondary-bar">
+        
+        <!-- Toggle Button -->
+        <button id="btn-toggle-secondary" class="toggle-secondary active" data-hyui-tooltiptext="Toggle Secondary Bar">▼</button>
+        
+        <!-- Slot 1 - Ability -->
+        <div class="hotbar-slot" id="secondary-slot-1">
+            <span class="slot-keybind">⇧1</span>
+            <span class="item-icon slot-icon" data-hyui-item-id="Ability_Fireball"></span>
+        </div>
+        
+        <!-- Slot 2 - Ability on Cooldown -->
+        <div class="hotbar-slot on-cooldown" id="secondary-slot-2">
+            <span class="slot-keybind">⇧2</span>
+            <span class="item-icon slot-icon" data-hyui-item-id="Ability_IceBlast"></span>
+            <div class="cooldown-overlay">
+                <p class="cooldown-text">3s</p>
+            </div>
+        </div>
+        
+        <!-- Slot 3 -->
+        <div class="hotbar-slot" id="secondary-slot-3">
+            <span class="slot-keybind">⇧3</span>
+            <span class="item-icon slot-icon" data-hyui-item-id="Ability_Heal"></span>
+        </div>
+        
+        <!-- Slot 4 -->
+        <div class="hotbar-slot" id="secondary-slot-4">
+            <span class="slot-keybind">⇧4</span>
+            <span class="item-icon slot-icon" data-hyui-item-id="Ability_Shield"></span>
+        </div>
+        
+        <!-- Slot 5 (Empty) -->
+        <div class="hotbar-slot" id="secondary-slot-5">
+            <span class="slot-keybind">⇧5</span>
+        </div>
+        
+        <!-- Slot 6 -->
+        <div class="hotbar-slot" id="secondary-slot-6">
+            <span class="slot-keybind">⇧6</span>
+        </div>
+        
+        <!-- Slot 7 -->
+        <div class="hotbar-slot" id="secondary-slot-7">
+            <span class="slot-keybind">⇧7</span>
+        </div>
+        
+        <!-- Slot 8 -->
+        <div class="hotbar-slot" id="secondary-slot-8">
+            <span class="slot-keybind">⇧8</span>
+        </div>
+        
+        <!-- Slot 9 -->
+        <div class="hotbar-slot" id="secondary-slot-9">
+            <span class="slot-keybind">⇧9</span>
+        </div>
+        
+    </div>
+    
+    <!-- Primary Hotbar (Items) -->
+    <div class="primary-hotbar" id="primary-bar">
+        
+        <!-- Slot 1 - Selected -->
+        <div class="hotbar-slot selected" id="primary-slot-1">
+            <span class="slot-keybind">1</span>
+            <span class="item-icon slot-icon" data-hyui-item-id="Weapon_Sword_Iron"></span>
+        </div>
+        
+        <!-- Slot 2 -->
+        <div class="hotbar-slot" id="primary-slot-2">
+            <span class="slot-keybind">2</span>
+            <span class="item-icon slot-icon" data-hyui-item-id="Tool_Pickaxe_Iron"></span>
+        </div>
+        
+        <!-- Slot 3 - Stackable Item -->
+        <div class="hotbar-slot" id="primary-slot-3">
+            <span class="slot-keybind">3</span>
+            <span class="item-icon slot-icon" data-hyui-item-id="Block_Torch"></span>
+            <span class="slot-stack">64</span>
+        </div>
+        
+        <!-- Slot 4 - Food with Stack -->
+        <div class="hotbar-slot" id="primary-slot-4">
+            <span class="slot-keybind">4</span>
+            <span class="item-icon slot-icon" data-hyui-item-id="Food_Bread"></span>
+            <span class="slot-stack">12</span>
+        </div>
+        
+        <!-- Slot 5 - Potion -->
+        <div class="hotbar-slot" id="primary-slot-5">
+            <span class="slot-keybind">5</span>
+            <span class="item-icon slot-icon" data-hyui-item-id="Potion_Health"></span>
+            <span class="slot-stack">3</span>
+        </div>
+        
+        <!-- Slot 6 (Empty) -->
+        <div class="hotbar-slot" id="primary-slot-6">
+            <span class="slot-keybind">6</span>
+        </div>
+        
+        <!-- Slot 7 (Empty) -->
+        <div class="hotbar-slot" id="primary-slot-7">
+            <span class="slot-keybind">7</span>
+        </div>
+        
+        <!-- Slot 8 (Empty) -->
+        <div class="hotbar-slot" id="primary-slot-8">
+            <span class="slot-keybind">8</span>
+        </div>
+        
+        <!-- Slot 9 -->
+        <div class="hotbar-slot" id="primary-slot-9">
+            <span class="slot-keybind">9</span>
+            <span class="item-icon slot-icon" data-hyui-item-id="Weapon_Bow"></span>
+        </div>
+        
+    </div>
+    
+    <!-- Resource Bars -->
+    <div class="resource-bar-container">
+        <!-- Mana Bar -->
+        <div class="resource-bar" data-hyui-tooltiptext="Mana: 75/100">
+            <div class="resource-fill mana" style="anchor-width: 75%;"></div>
+        </div>
+        <!-- XP Bar -->
+        <div class="resource-bar" data-hyui-tooltiptext="Experience: 4,250 / 10,000">
+            <div class="resource-fill xp" style="anchor-width: 42%;"></div>
+        </div>
+    </div>
+    
+</div>

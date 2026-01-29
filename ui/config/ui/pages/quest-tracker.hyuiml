@@ -1,0 +1,234 @@
+<!--
+    Quest Tracker Page - HYUIML Example
+    ===================================
+    
+    This file demonstrates the Quest Tracker UI using HYUIML markup.
+    The file can be hot-reloaded during development using the UI Hot Reload system.
+    
+    Usage:
+      UnifiedUIManager.getInstance().initDevMode(DevModeConfig.development());
+      Supplier<String> html = UnifiedUIManager.getInstance()
+          .createUISupplier("quest-tracker", "config/ui/pages/quest-tracker.hyuiml");
+      PageBuilder.pageForPlayer(playerRef).fromHtml(html.get()).open(store);
+    
+    Command to reload:
+      /uireload quest-tracker
+    
+    Author: Argonath Systems
+    Version: 1.0.0
+-->
+
+<style>
+    /* === Quest Tracker HUD Styles === */
+    
+    .hud-quest-tracker {
+        layout-mode: Top;
+        anchor-top: 80;
+        anchor-right: 20;
+        anchor-width: 300;
+        background-color: rgba(0, 0, 0, 0.7);
+        padding: 10;
+    }
+    
+    .tracker-header {
+        layout-mode: Left;
+        gap: 8;
+        margin-bottom: 8;
+    }
+    
+    .tracker-title {
+        font-size: 14;
+        font-weight: bold;
+        color: #c9aa71;
+        flex-weight: 1;
+    }
+    
+    .tracker-btn {
+        anchor-width: 24;
+        anchor-height: 24;
+        font-size: 12;
+        padding: 0;
+    }
+    
+    .tracker-content {
+        layout-mode: Top;
+        gap: 12;
+    }
+    
+    .quest-entry {
+        layout-mode: Top;
+        background-color: rgba(30, 30, 40, 0.8);
+        padding: 8;
+        gap: 4;
+    }
+    
+    .quest-entry.main-quest {
+        border-left: 3px solid #ffd700;
+    }
+    
+    .quest-entry.side-quest {
+        border-left: 3px solid #87ceeb;
+    }
+    
+    .quest-entry.daily-quest {
+        border-left: 3px solid #90ee90;
+    }
+    
+    .quest-header {
+        layout-mode: Left;
+        gap: 6;
+    }
+    
+    .quest-name {
+        flex-weight: 1;
+        font-size: 12;
+        font-weight: bold;
+        color: #ffffff;
+    }
+    
+    .quest-btn {
+        anchor-width: 20;
+        anchor-height: 20;
+        font-size: 10;
+        padding: 0;
+        background-color: transparent;
+    }
+    
+    .quest-objectives {
+        layout-mode: Top;
+        padding-left: 8;
+        gap: 2;
+    }
+    
+    .objective {
+        layout-mode: Left;
+        gap: 6;
+    }
+    
+    .objective-marker {
+        anchor-width: 12;
+        font-size: 10;
+        color: #888888;
+    }
+    
+    .objective-marker.complete {
+        color: #90ee90;
+    }
+    
+    .objective-text {
+        flex-weight: 1;
+        font-size: 11;
+        color: #cccccc;
+    }
+    
+    .objective-text.complete {
+        color: #666666;
+        text-decoration: line-through;
+    }
+    
+    .objective-progress {
+        font-size: 10;
+        color: #888888;
+    }
+    
+    .tracker-footer {
+        layout-mode: Left;
+        margin-top: 8;
+        padding-top: 8;
+        border-top: 1px solid #333333;
+    }
+    
+    .tracked-count {
+        flex-weight: 1;
+        font-size: 10;
+        color: #888888;
+    }
+    
+    .btn-add-quest {
+        font-size: 10;
+        padding: 4 8;
+    }
+</style>
+
+<!-- Quest Tracker HUD -->
+<div class="hud-quest-tracker" data-hyui-layer="overlay">
+    
+    <!-- Header -->
+    <div class="tracker-header">
+        <p class="tracker-title">📜 QUEST TRACKER</p>
+        <button id="btn-collapse" class="tracker-btn">−</button>
+        <button id="btn-settings" class="tracker-btn">⚙</button>
+    </div>
+    
+    <!-- Content - Quest Entries -->
+    <div class="tracker-content">
+        
+        <!-- Main Quest Entry -->
+        <div class="quest-entry main-quest" data-quest-id="main-001">
+            <div class="quest-header">
+                <p class="quest-name">★ A KNIFE IN THE DARK</p>
+                <button id="btn-waypoint-1" class="quest-btn" data-hyui-tooltiptext="Set Waypoint">📍</button>
+                <button id="btn-untrack-1" class="quest-btn" data-hyui-tooltiptext="Stop Tracking">×</button>
+            </div>
+            <div class="quest-objectives">
+                <div class="objective">
+                    <span class="objective-marker complete">●</span>
+                    <p class="objective-text complete">Speak with Strider</p>
+                </div>
+                <div class="objective">
+                    <span class="objective-marker complete">●</span>
+                    <p class="objective-text complete">Find the Midgewater Marshes</p>
+                </div>
+                <div class="objective">
+                    <span class="objective-marker">○</span>
+                    <p class="objective-text">Reach Weathertop</p>
+                    <span class="objective-progress">2.3 km →</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Side Quest Entry -->
+        <div class="quest-entry side-quest" data-quest-id="side-001">
+            <div class="quest-header">
+                <p class="quest-name">THE COUNCIL OF ELROND</p>
+                <button id="btn-waypoint-2" class="quest-btn">📍</button>
+                <button id="btn-untrack-2" class="quest-btn">×</button>
+            </div>
+            <div class="quest-objectives">
+                <div class="objective">
+                    <span class="objective-marker">○</span>
+                    <p class="objective-text">Attend the council</p>
+                </div>
+                <div class="objective">
+                    <span class="objective-marker">○</span>
+                    <p class="objective-text">Choose the Fellowship</p>
+                    <span class="objective-progress">4/9 members</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Daily Quest Entry -->
+        <div class="quest-entry daily-quest" data-quest-id="daily-001">
+            <div class="quest-header">
+                <p class="quest-name">DAILY: Defend the Shire</p>
+                <button id="btn-waypoint-3" class="quest-btn">📍</button>
+                <button id="btn-untrack-3" class="quest-btn">×</button>
+            </div>
+            <div class="quest-objectives">
+                <div class="objective">
+                    <span class="objective-marker">○</span>
+                    <p class="objective-text">Defeat Ruffians</p>
+                    <span class="objective-progress">3/10</span>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- Footer -->
+    <div class="tracker-footer">
+        <p class="tracked-count">Tracked: 3/5</p>
+        <button id="btn-add-quest" class="btn-add-quest">+ Quest</button>
+    </div>
+    
+</div>
