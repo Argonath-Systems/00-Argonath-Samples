@@ -1,0 +1,261 @@
+{
+  "$schema": "../../00-Argonath-Specifications/schemas/quest-definition.schema.json",
+  "id": "QST-ALL-SUPP-001",
+  "version": "1.0.0",
+  "title": "Arms for the Front",
+  "description": "The Western Alliance needs weapons delivered to the front lines. Transport a shipment of arms from Ravenna's smithies to the garrison at Adrianople.",
+  "category": "SUPPLY_CHAIN",
+  "subcategory": "MILITARY_LOGISTICS",
+  "factionId": null,
+  "allianceId": "WESTERN",
+  "difficulty": "NORMAL",
+  "levelRequirements": {
+    "minLevel": 10,
+    "maxLevel": 30,
+    "recommendedLevel": 15
+  },
+  "partyRequirements": {
+    "minPlayers": 1,
+    "maxPlayers": 4,
+    "requiresGuild": false
+  },
+  "repeatability": {
+    "repeatable": true,
+    "cooldownSeconds": 14400,
+    "maxCompletions": -1,
+    "resetType": "NONE"
+  },
+  "questGiver": {
+    "npcId": "NPC-IMP-RAV-015",
+    "type": "NPC",
+    "locationHint": "Ravenna - Military Quartermaster"
+  },
+  "prerequisites": {
+    "completedQuests": ["QST-IMP-MAIN-005"],
+    "reputation": {
+      "IMPERIUM": 500,
+      "WESTERN_ALLIANCE": 200
+    },
+    "customConditions": [
+      {
+        "type": "faction_member",
+        "config": {
+          "factions": ["IMPERIUM", "FRANK"]
+        }
+      }
+    ]
+  },
+  "stages": [
+    {
+      "id": 1,
+      "title": "Collect the Shipment",
+      "description": "Gather the weapon crates from the Ravenna Armory",
+      "objectives": [
+        {
+          "id": "collect_weapons",
+          "type": "GATHER",
+          "description": "Collect weapon crates",
+          "count": 5,
+          "config": {
+            "targetItem": "argonath:weapon_crate",
+            "sourceLocation": {
+              "region": "Ravenna_Armory"
+            }
+          }
+        }
+      ],
+      "objectiveLogic": "ALL",
+      "dialogueOnStart": "DLG-NPC-IMP-RAV-015-supply_brief",
+      "onEnter": [
+        {
+          "type": "SET_VARIABLE",
+          "config": {
+            "key": "supply_weight_current",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Transport to Adrianople",
+      "description": "Safely deliver the weapons to the Adrianople garrison. Beware of bandits on the road!",
+      "objectives": [
+        {
+          "id": "deliver_weapons",
+          "type": "DELIVER",
+          "description": "Deliver weapon crates to Adrianople",
+          "count": 5,
+          "config": {
+            "targetItem": "argonath:weapon_crate",
+            "targetNpc": "NPC-IMP-ADR-001",
+            "targetLocation": {
+              "region": "Adrianople_Garrison"
+            }
+          }
+        }
+      ],
+      "objectiveLogic": "ALL",
+      "failConditions": [
+        {
+          "type": "item_count_below",
+          "config": {
+            "itemId": "argonath:weapon_crate",
+            "threshold": 3
+          }
+        },
+        {
+          "type": "player_death",
+          "config": {}
+        }
+      ],
+      "timeLimit": {
+        "seconds": 1800,
+        "showTimer": true,
+        "onExpire": "FAIL"
+      },
+      "hints": [
+        {
+          "delaySeconds": 300,
+          "text": "The main road is safer but longer. The mountain pass is faster but more dangerous.",
+          "showMarker": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Report Success",
+      "description": "Speak with the Garrison Commander to confirm delivery",
+      "objectives": [
+        {
+          "id": "report_commander",
+          "type": "TALK_TO",
+          "description": "Report to Garrison Commander",
+          "count": 1,
+          "config": {
+            "targetNpc": "NPC-IMP-ADR-001"
+          }
+        }
+      ],
+      "objectiveLogic": "ALL",
+      "dialogueOnComplete": "DLG-NPC-IMP-ADR-001-delivery_complete"
+    }
+  ],
+  "rewards": {
+    "guaranteed": [
+      {
+        "type": "XP",
+        "amount": 750,
+        "scaling": {
+          "baseAmount": 500,
+          "perLevel": 25,
+          "cap": 1500
+        }
+      },
+      {
+        "type": "CURRENCY",
+        "id": "argonath:gold",
+        "amount": 150
+      },
+      {
+        "type": "REPUTATION_ALLIANCE",
+        "id": "WESTERN",
+        "amount": 100
+      },
+      {
+        "type": "REPUTATION_FACTION",
+        "id": "IMPERIUM",
+        "amount": 50
+      }
+    ],
+    "conditional": [
+      {
+        "condition": {
+          "type": "time_remaining",
+          "config": {
+            "minSecondsRemaining": 600
+          }
+        },
+        "rewards": [
+          {
+            "type": "CURRENCY",
+            "id": "argonath:gold",
+            "amount": 50
+          },
+          {
+            "type": "TITLE",
+            "id": "title_swift_courier"
+          }
+        ]
+      },
+      {
+        "condition": {
+          "type": "no_damage_taken",
+          "config": {}
+        },
+        "rewards": [
+          {
+            "type": "XP",
+            "amount": 200
+          }
+        ]
+      }
+    ]
+  },
+  "supplyChain": {
+    "supplyWeight": 500.0,
+    "resourceType": "WEAPONS",
+    "sourceRegion": "Ravenna",
+    "destinationRegion": "Adrianople",
+    "urgencyLevel": "MEDIUM",
+    "affectsWarfront": true,
+    "controllingFaction": "IMPERIUM"
+  },
+  "onAccept": [
+    {
+      "type": "GIVE_ITEM",
+      "config": {
+        "itemId": "argonath:supply_manifest",
+        "amount": 1
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "type": "TRIGGER_EVENT",
+      "config": {
+        "eventId": "supply_delivered",
+        "data": {
+          "route": "ravenna_adrianople",
+          "weight": 500
+        }
+      }
+    }
+  ],
+  "onFail": [
+    {
+      "type": "REMOVE_ITEM",
+      "config": {
+        "itemId": "argonath:weapon_crate",
+        "amount": -1
+      }
+    },
+    {
+      "type": "TRIGGER_EVENT",
+      "config": {
+        "eventId": "supply_lost",
+        "data": {
+          "route": "ravenna_adrianople"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "author": "Argonath Systems",
+    "createdAt": "2026-01-31T12:00:00Z",
+    "updatedAt": "2026-01-31T12:00:00Z",
+    "tags": ["supply-chain", "western-alliance", "logistics", "repeatable"],
+    "internalNotes": "Part of the Foxhole Economy system. Affects warfront status and regional supply levels.",
+    "storyArc": "WESTERN_WAR_EFFORT"
+  }
+}

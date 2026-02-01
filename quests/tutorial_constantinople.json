@@ -1,0 +1,261 @@
+{
+  "$schema": "../../00-Argonath-Specifications/schemas/quest-definition.schema.json",
+  "id": "QST-IMP-MAIN-001",
+  "version": "1.0.0",
+  "title": "The Fall of Constantinople",
+  "description": "Begin your journey in the city of Constantinople. A mysterious stranger offers you guidance in this new world, but first you must prove yourself worthy.",
+  "category": "TUTORIAL",
+  "subcategory": "TUTORIAL_CONSTANTINOPLE",
+  "factionId": null,
+  "allianceId": null,
+  "difficulty": "EASY",
+  "levelRequirements": {
+    "minLevel": 1,
+    "maxLevel": 5,
+    "recommendedLevel": 1
+  },
+  "partyRequirements": {
+    "minPlayers": 1,
+    "maxPlayers": 1,
+    "requiresGuild": false
+  },
+  "repeatability": {
+    "repeatable": false,
+    "cooldownSeconds": -1,
+    "maxCompletions": 1,
+    "resetType": "NONE"
+  },
+  "questGiver": {
+    "npcId": "NPC-NEU-CON-001",
+    "type": "NPC",
+    "locationHint": "Constantinople - Central Plaza"
+  },
+  "prerequisites": {
+    "completedQuests": [],
+    "customConditions": [
+      {
+        "type": "first_login",
+        "config": {}
+      }
+    ]
+  },
+  "stages": [
+    {
+      "id": 1,
+      "title": "Meet the Stranger",
+      "description": "Approach the mysterious hooded figure in the plaza",
+      "objectives": [
+        {
+          "id": "approach_stranger",
+          "type": "TALK_TO",
+          "description": "Speak with the Mysterious Stranger",
+          "count": 1,
+          "config": {
+            "targetNpc": "NPC-NEU-CON-001"
+          },
+          "trackerDisplay": {
+            "showProgress": true,
+            "showMarker": true
+          }
+        }
+      ],
+      "objectiveLogic": "ALL",
+      "dialogueOnComplete": "DLG-NPC-NEU-CON-001-intro"
+    },
+    {
+      "id": 2,
+      "title": "Gather Your Bearings",
+      "description": "Explore Constantinople and gather basic supplies",
+      "objectives": [
+        {
+          "id": "gather_bread",
+          "type": "GATHER",
+          "description": "Acquire bread from the market",
+          "count": 3,
+          "config": {
+            "targetItem": "argonath:bread"
+          }
+        },
+        {
+          "id": "gather_waterskin",
+          "type": "GATHER",
+          "description": "Find a waterskin",
+          "count": 1,
+          "config": {
+            "targetItem": "argonath:waterskin"
+          }
+        }
+      ],
+      "objectiveLogic": "ALL",
+      "hints": [
+        {
+          "delaySeconds": 120,
+          "text": "Visit the market stalls near the eastern gate for supplies.",
+          "showMarker": true,
+          "markerLocation": {
+            "world": "constantinople",
+            "x": 150.5,
+            "y": 64.0,
+            "z": -230.0,
+            "region": "Market District"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Choose Your Path",
+      "description": "Visit the faction representatives to learn about the four great nations",
+      "objectives": [
+        {
+          "id": "visit_imperium",
+          "type": "EXPLORE",
+          "description": "Visit the Imperium representative",
+          "count": 1,
+          "config": {
+            "targetLocation": {
+              "region": "Imperium_Embassy"
+            }
+          },
+          "optional": false
+        },
+        {
+          "id": "visit_frank",
+          "type": "EXPLORE",
+          "description": "Visit the Frank representative",
+          "count": 1,
+          "config": {
+            "targetLocation": {
+              "region": "Frank_Embassy"
+            }
+          },
+          "optional": false
+        },
+        {
+          "id": "visit_persian",
+          "type": "EXPLORE",
+          "description": "Visit the Persian representative",
+          "count": 1,
+          "config": {
+            "targetLocation": {
+              "region": "Persian_Embassy"
+            }
+          },
+          "optional": false
+        },
+        {
+          "id": "visit_chinese",
+          "type": "EXPLORE",
+          "description": "Visit the Chinese representative",
+          "count": 1,
+          "config": {
+            "targetLocation": {
+              "region": "Chinese_Embassy"
+            }
+          },
+          "optional": false
+        }
+      ],
+      "objectiveLogic": "ALL",
+      "onComplete": [
+        {
+          "type": "TRIGGER_EVENT",
+          "config": {
+            "eventId": "faction_choice_available"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Make Your Choice",
+      "description": "Pledge allegiance to one of the four factions",
+      "objectives": [
+        {
+          "id": "choose_faction",
+          "type": "INTERACT",
+          "description": "Speak to your chosen faction leader and pledge allegiance",
+          "count": 1,
+          "config": {
+            "customData": {
+              "interactionType": "faction_pledge",
+              "validTargets": ["NPC-IMP-EMB-001", "NPC-FRK-EMB-001", "NPC-PER-EMB-001", "NPC-CHI-EMB-001"]
+            }
+          }
+        }
+      ],
+      "objectiveLogic": "ANY",
+      "dialogueOnComplete": "DLG-FACTION-WELCOME"
+    }
+  ],
+  "rewards": {
+    "guaranteed": [
+      {
+        "type": "XP",
+        "amount": 500
+      },
+      {
+        "type": "CURRENCY",
+        "id": "argonath:gold",
+        "amount": 50
+      },
+      {
+        "type": "TITLE",
+        "id": "title_newcomer"
+      }
+    ],
+    "choice": {
+      "count": 1,
+      "options": [
+        {
+          "type": "ITEM",
+          "id": "argonath:iron_sword",
+          "amount": 1,
+          "rarity": "UNCOMMON"
+        },
+        {
+          "type": "ITEM",
+          "id": "argonath:iron_bow",
+          "amount": 1,
+          "rarity": "UNCOMMON"
+        },
+        {
+          "type": "ITEM",
+          "id": "argonath:iron_staff",
+          "amount": 1,
+          "rarity": "UNCOMMON"
+        }
+      ]
+    }
+  },
+  "onAccept": [
+    {
+      "type": "SHOW_NOTIFICATION",
+      "config": {
+        "message": "Tutorial quest started. Follow the objectives in your quest tracker."
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "type": "START_QUEST",
+      "config": {
+        "questId": "QST-${FACTION}-MAIN-002"
+      }
+    },
+    {
+      "type": "TRIGGER_EVENT",
+      "config": {
+        "eventId": "tutorial_complete"
+      }
+    }
+  ],
+  "metadata": {
+    "author": "Argonath Systems",
+    "createdAt": "2026-01-31T12:00:00Z",
+    "updatedAt": "2026-01-31T12:00:00Z",
+    "tags": ["tutorial", "starter", "faction-choice"],
+    "internalNotes": "This is the first quest all players experience. It introduces the four factions and lets players choose their allegiance.",
+    "storyArc": "AWAKENING"
+  }
+}

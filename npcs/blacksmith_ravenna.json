@@ -1,0 +1,248 @@
+{
+  "$schema": "../../00-Argonath-Specifications/schemas/npc-definition.schema.json",
+  "templateId": "NPC-IMP-RAV-001",
+  "displayName": "Marcus Aurelius",
+  "title": "Master Blacksmith",
+  "role": "VENDOR",
+  "profession": "Blacksmith",
+  "origin": {
+    "faction": "IMPERIUM",
+    "region": "Ravenna",
+    "culture": "Roman",
+    "socialClass": "MERCHANT"
+  },
+  "wealthLevel": 4,
+  "appearance": {
+    "entityType": "hytale:human",
+    "skinId": "argonath:skin_roman_male_middle_aged",
+    "equipment": {
+      "chest": "argonath:blacksmith_apron",
+      "legs": "argonath:leather_pants",
+      "feet": "argonath:work_boots",
+      "mainHand": "argonath:smithing_hammer"
+    },
+    "customizations": {
+      "hair": "short_grey",
+      "beard": "full_grey",
+      "scars": "burn_right_arm"
+    },
+    "scale": 1.05
+  },
+  "dialogues": {
+    "default": "DLG-NPC-IMP-RAV-001-greeting",
+    "contexts": {
+      "first_meeting": {
+        "dialogueId": "DLG-NPC-IMP-RAV-001-intro",
+        "condition": {
+          "type": "not",
+          "config": {},
+          "children": [
+            {
+              "type": "npc_met",
+              "config": {
+                "npcId": "NPC-IMP-RAV-001"
+              }
+            }
+          ]
+        },
+        "priority": 10
+      },
+      "quest_available": {
+        "dialogueId": "DLG-NPC-IMP-RAV-001-quest_offer",
+        "condition": {
+          "type": "and",
+          "config": {},
+          "children": [
+            {
+              "type": "quest_completed",
+              "config": {
+                "questId": "QST-IMP-MAIN-005"
+              }
+            },
+            {
+              "type": "not",
+              "config": {},
+              "children": [
+                {
+                  "type": "quest_completed",
+                  "config": {
+                    "questId": "QST-IMP-SIDE-015"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "priority": 5
+      },
+      "shop": {
+        "dialogueId": "DLG-NPC-IMP-RAV-001-shop",
+        "priority": 0
+      }
+    }
+  },
+  "services": [
+    {
+      "type": "SHOP",
+      "config": {
+        "shopId": "shop_ravenna_blacksmith",
+        "shopType": "WEAPONS_ARMOR"
+      }
+    },
+    {
+      "type": "REPAIR",
+      "config": {
+        "repairTypes": ["WEAPON", "ARMOR", "TOOL"],
+        "discountPercent": 10
+      }
+    },
+    {
+      "type": "CRAFTING_STATION",
+      "config": {
+        "stationType": "FORGE",
+        "recipes": [
+          "recipe_iron_sword",
+          "recipe_iron_axe",
+          "recipe_iron_shield",
+          "recipe_steel_sword",
+          "recipe_steel_armor"
+        ]
+      },
+      "availability": {
+        "type": "reputation_level",
+        "config": {
+          "factionId": "IMPERIUM",
+          "minReputation": 500
+        }
+      }
+    }
+  ],
+  "quests": {
+    "available": [
+      "QST-IMP-SIDE-015",
+      "QST-IMP-SIDE-016"
+    ],
+    "turnIn": [
+      "QST-IMP-SIDE-015",
+      "QST-ALL-SUPP-003"
+    ]
+  },
+  "behaviors": {
+    "movement": {
+      "type": "FOLLOW_SCHEDULE",
+      "speed": 0.8
+    },
+    "schedule": {
+      "entries": [
+        {
+          "startTime": "06:00",
+          "endTime": "08:00",
+          "activity": "BREAKFAST",
+          "location": {
+            "world": "ravenna",
+            "x": 120.5,
+            "y": 64.0,
+            "z": -45.0
+          }
+        },
+        {
+          "startTime": "08:00",
+          "endTime": "18:00",
+          "activity": "WORK",
+          "location": {
+            "world": "ravenna",
+            "x": 150.0,
+            "y": 64.0,
+            "z": -50.0
+          }
+        },
+        {
+          "startTime": "18:00",
+          "endTime": "20:00",
+          "activity": "DINNER",
+          "location": {
+            "world": "ravenna",
+            "x": 130.0,
+            "y": 64.0,
+            "z": -40.0
+          }
+        },
+        {
+          "startTime": "20:00",
+          "endTime": "06:00",
+          "activity": "SLEEP",
+          "location": {
+            "world": "ravenna",
+            "x": 125.0,
+            "y": 68.0,
+            "z": -42.0
+          }
+        }
+      ]
+    },
+    "social": {
+      "greetingRadius": 5.0,
+      "greetingChance": 0.3,
+      "ambientLines": [
+        "The forge never rests, and neither do I.",
+        "*hammering sounds*",
+        "Fine steel for fine warriors!",
+        "Need something repaired? I'm your man."
+      ]
+    }
+  },
+  "stats": {
+    "level": 25,
+    "health": 200,
+    "armor": 15,
+    "damage": 30
+  },
+  "flags": {
+    "invulnerable": true,
+    "interactable": true,
+    "nameVisible": true,
+    "persistent": true,
+    "respawns": false
+  },
+  "spawn": {
+    "locations": [
+      {
+        "world": "ravenna",
+        "x": 150.0,
+        "y": 64.0,
+        "z": -50.0,
+        "yaw": 180.0,
+        "pitch": 0.0
+      }
+    ],
+    "maxInstances": 1
+  },
+  "lore": {
+    "backstory": "Marcus Aurelius has been the master blacksmith of Ravenna for over thirty years. He learned his trade from his father, who served the legions before him. His weapons are renowned throughout the Imperium for their quality and durability. The burn scar on his right arm is a reminder of a forge accident in his youth - a lesson he never forgot.",
+    "personality": [
+      "GRUFF",
+      "HARDWORKING",
+      "HONEST",
+      "PROUD"
+    ],
+    "relationships": [
+      {
+        "npcId": "NPC-IMP-RAV-002",
+        "type": "WIFE",
+        "description": "Livia, his wife of 25 years who runs the household"
+      },
+      {
+        "npcId": "NPC-IMP-RAV-003",
+        "type": "FRIEND",
+        "description": "Guard Captain who regularly orders equipment"
+      }
+    ]
+  },
+  "metadata": {
+    "author": "Argonath Systems",
+    "createdAt": "2026-01-31T12:00:00Z",
+    "updatedAt": "2026-01-31T12:00:00Z",
+    "tags": ["vendor", "blacksmith", "imperium", "ravenna", "crafting"],
+    "internalNotes": "Key NPC for equipment progression in Ravenna. Has unique crafting recipes unlocked at higher reputation."
+  }
+}

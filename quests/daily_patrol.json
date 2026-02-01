@@ -1,0 +1,154 @@
+{
+  "$schema": "../../00-Argonath-Specifications/schemas/quest-definition.schema.json",
+  "id": "QST-IMP-DALY-001",
+  "version": "1.0.0",
+  "title": "Patrol Duty",
+  "description": "The roads around Ravenna need constant vigilance. Clear out any bandits you encounter on your patrol.",
+  "category": "DAILY",
+  "subcategory": "PATROL",
+  "factionId": "IMPERIUM",
+  "allianceId": "WESTERN",
+  "difficulty": "NORMAL",
+  "levelRequirements": {
+    "minLevel": 8,
+    "maxLevel": 60,
+    "recommendedLevel": 10
+  },
+  "partyRequirements": {
+    "minPlayers": 1,
+    "maxPlayers": 5,
+    "requiresGuild": false
+  },
+  "repeatability": {
+    "repeatable": true,
+    "cooldownSeconds": 86400,
+    "maxCompletions": -1,
+    "resetType": "DAILY"
+  },
+  "questGiver": {
+    "npcId": "NPC-IMP-RAV-003",
+    "type": "NPC",
+    "locationHint": "Ravenna - Guard Barracks"
+  },
+  "prerequisites": {
+    "completedQuests": ["QST-IMP-MAIN-003"],
+    "reputation": {
+      "IMPERIUM": 100
+    }
+  },
+  "stages": [
+    {
+      "id": 1,
+      "title": "Patrol the Roads",
+      "description": "Eliminate bandits on the roads around Ravenna",
+      "objectives": [
+        {
+          "id": "kill_bandits",
+          "type": "KILL",
+          "description": "Defeat bandits",
+          "count": 10,
+          "config": {
+            "targetEntity": "argonath:bandit",
+            "targetLocation": {
+              "region": "Ravenna_Outskirts",
+              "radius": 500
+            }
+          },
+          "trackerDisplay": {
+            "showProgress": true,
+            "showMarker": false,
+            "customIcon": "icon_sword"
+          }
+        },
+        {
+          "id": "destroy_camp",
+          "type": "INTERACT",
+          "description": "Destroy a bandit camp",
+          "count": 1,
+          "config": {
+            "interactionType": "destroy",
+            "targetEntity": "argonath:bandit_camp"
+          },
+          "optional": true,
+          "bonusRewards": [
+            {
+              "type": "XP",
+              "amount": 100
+            },
+            {
+              "type": "CURRENCY",
+              "id": "argonath:gold",
+              "amount": 25
+            }
+          ]
+        }
+      ],
+      "objectiveLogic": "ALL"
+    },
+    {
+      "id": 2,
+      "title": "Report to Guard Captain",
+      "description": "Return to the Guard Captain with your report",
+      "objectives": [
+        {
+          "id": "report",
+          "type": "TALK_TO",
+          "description": "Speak with Guard Captain Marcus",
+          "count": 1,
+          "config": {
+            "targetNpc": "NPC-IMP-RAV-003"
+          }
+        }
+      ],
+      "objectiveLogic": "ALL",
+      "dialogueOnComplete": "DLG-NPC-IMP-RAV-003-patrol_complete"
+    }
+  ],
+  "rewards": {
+    "guaranteed": [
+      {
+        "type": "XP",
+        "amount": 300,
+        "scaling": {
+          "baseAmount": 200,
+          "perLevel": 10,
+          "cap": 500
+        }
+      },
+      {
+        "type": "CURRENCY",
+        "id": "argonath:gold",
+        "amount": 35
+      },
+      {
+        "type": "REPUTATION_FACTION",
+        "id": "IMPERIUM",
+        "amount": 25
+      }
+    ]
+  },
+  "dynamicGeneration": {
+    "isTemplate": true,
+    "variables": {
+      "bandit_count": {
+        "type": "INTEGER",
+        "pool": [8, 10, 12, 15],
+        "constraints": {
+          "min": 5,
+          "max": 20
+        }
+      },
+      "patrol_region": {
+        "type": "STRING",
+        "pool": ["Ravenna_Outskirts", "Northern_Road", "Southern_Pass", "Eastern_Fields"]
+      }
+    }
+  },
+  "metadata": {
+    "author": "Argonath Systems",
+    "createdAt": "2026-01-31T12:00:00Z",
+    "updatedAt": "2026-01-31T12:00:00Z",
+    "tags": ["daily", "combat", "patrol", "imperium"],
+    "internalNotes": "Standard daily patrol quest. Uses dynamic generation for variety."
+  }
+}

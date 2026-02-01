@@ -1,0 +1,380 @@
+{
+  "$schema": "../../00-Argonath-Specifications/schemas/dialogue-tree.schema.json",
+  "id": "DLG-NPC-IMP-RAV-001-greeting",
+  "npcId": "NPC-IMP-RAV-001",
+  "displayName": "Marcus the Blacksmith - Greeting",
+  "context": "GREETING",
+  "priority": 0,
+  "startNodeId": "greeting",
+  "nodes": {
+    "greeting": {
+      "id": "greeting",
+      "type": "GREETING",
+      "speaker": "Marcus Aurelius",
+      "text": "Ah, a customer! Welcome to the finest forge in all of Ravenna. What brings you to my smithy today?",
+      "textVariants": [
+        "Ho there, traveler! Looking for quality steel?",
+        "Welcome! The forge is hot and my hammer is ready!",
+        "Greetings, friend. Need something forged?"
+      ],
+      "emotion": "HAPPY",
+      "animation": "greeting_wave",
+      "options": [
+        {
+          "id": "opt_shop",
+          "text": "I'd like to see your wares.",
+          "targetNodeId": "shop_intro",
+          "style": "SHOP",
+          "priority": 10
+        },
+        {
+          "id": "opt_repair",
+          "text": "Can you repair my equipment?",
+          "targetNodeId": "repair_intro",
+          "priority": 9
+        },
+        {
+          "id": "opt_craft",
+          "text": "I want to use your forge to craft something.",
+          "targetNodeId": "craft_intro",
+          "condition": {
+            "type": "reputation_level",
+            "config": {
+              "factionId": "IMPERIUM",
+              "minReputation": 500
+            }
+          },
+          "visibleWhenUnavailable": true,
+          "unavailableText": "Requires Friendly reputation with Imperium",
+          "priority": 8
+        },
+        {
+          "id": "opt_quest",
+          "text": "Do you have any work for me?",
+          "targetNodeId": "quest_check",
+          "style": "QUEST",
+          "priority": 7
+        },
+        {
+          "id": "opt_gossip",
+          "text": "What's the news around town?",
+          "targetNodeId": "gossip",
+          "priority": 5
+        },
+        {
+          "id": "opt_goodbye",
+          "text": "Farewell, blacksmith.",
+          "targetNodeId": "goodbye",
+          "style": "GOODBYE",
+          "priority": 0
+        }
+      ]
+    },
+    "shop_intro": {
+      "id": "shop_intro",
+      "type": "SPEECH",
+      "speaker": "Marcus Aurelius",
+      "text": "Take a look at my finest work! Every blade tempered with skill passed down through generations.",
+      "emotion": "PROUD",
+      "onEnter": [
+        {
+          "type": "OPEN_SHOP",
+          "config": {
+            "shopId": "shop_ravenna_blacksmith"
+          }
+        }
+      ],
+      "autoAdvance": {
+        "enabled": true,
+        "targetNodeId": "greeting",
+        "delaySeconds": 1.0
+      }
+    },
+    "repair_intro": {
+      "id": "repair_intro",
+      "type": "SPEECH",
+      "speaker": "Marcus Aurelius",
+      "text": "Aye, let me see what you've got. A good smith knows that maintenance is half the battle.",
+      "emotion": "THOUGHTFUL",
+      "onEnter": [
+        {
+          "type": "TRIGGER_EVENT",
+          "config": {
+            "eventId": "open_repair_ui"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "opt_back",
+          "text": "Actually, never mind.",
+          "targetNodeId": "greeting",
+          "style": "NORMAL"
+        }
+      ]
+    },
+    "craft_intro": {
+      "id": "craft_intro",
+      "type": "SPEECH",
+      "speaker": "Marcus Aurelius",
+      "text": "A fellow craftsman, eh? The forge is yours to use. Just don't damage my tools!",
+      "emotion": "HAPPY",
+      "onEnter": [
+        {
+          "type": "TRIGGER_EVENT",
+          "config": {
+            "eventId": "open_crafting_ui",
+            "data": {
+              "stationType": "FORGE",
+              "npcId": "NPC-IMP-RAV-001"
+            }
+          }
+        }
+      ],
+      "autoAdvance": {
+        "enabled": true,
+        "targetNodeId": "greeting",
+        "delaySeconds": 1.0
+      }
+    },
+    "quest_check": {
+      "id": "quest_check",
+      "type": "BRANCH",
+      "speaker": "Marcus Aurelius",
+      "text": "",
+      "branches": [
+        {
+          "condition": {
+            "type": "and",
+            "config": {},
+            "children": [
+              {
+                "type": "quest_completed",
+                "config": {
+                  "questId": "QST-IMP-MAIN-005"
+                }
+              },
+              {
+                "type": "not",
+                "config": {},
+                "children": [
+                  {
+                    "type": "quest_active_or_completed",
+                    "config": {
+                      "questId": "QST-IMP-SIDE-015"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "targetNodeId": "quest_offer",
+          "label": "Has quest available"
+        },
+        {
+          "condition": {
+            "type": "quest_active",
+            "config": {
+              "questId": "QST-IMP-SIDE-015"
+            }
+          },
+          "targetNodeId": "quest_progress",
+          "label": "Quest in progress"
+        }
+      ],
+      "autoAdvance": {
+        "enabled": true,
+        "targetNodeId": "no_quest",
+        "delaySeconds": 0
+      }
+    },
+    "quest_offer": {
+      "id": "quest_offer",
+      "type": "SPEECH",
+      "speaker": "Marcus Aurelius",
+      "text": "As a matter of fact, I do! I've been having trouble with ore shipments. The miners up at Iron Ridge haven't delivered in weeks. I'd pay good coin to know what's going on up there.",
+      "emotion": "THOUGHTFUL",
+      "options": [
+        {
+          "id": "opt_accept_quest",
+          "text": "I'll look into it for you.",
+          "targetNodeId": "quest_accepted",
+          "style": "QUEST",
+          "consequences": [
+            {
+              "type": "START_QUEST",
+              "config": {
+                "questId": "QST-IMP-SIDE-015"
+              }
+            }
+          ]
+        },
+        {
+          "id": "opt_decline_quest",
+          "text": "I don't have time for that right now.",
+          "targetNodeId": "quest_declined"
+        }
+      ]
+    },
+    "quest_accepted": {
+      "id": "quest_accepted",
+      "type": "SPEECH",
+      "speaker": "Marcus Aurelius",
+      "text": "Excellent! Iron Ridge is northeast of here, past the old watchtower. Be careful - the roads aren't as safe as they used to be.",
+      "emotion": "HAPPY",
+      "onEnter": [
+        {
+          "type": "PLAY_SOUND",
+          "config": {
+            "soundId": "quest_accepted"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "opt_more_info",
+          "text": "Tell me more about Iron Ridge.",
+          "targetNodeId": "iron_ridge_info"
+        },
+        {
+          "id": "opt_leave",
+          "text": "I'll head out immediately.",
+          "targetNodeId": "goodbye"
+        }
+      ]
+    },
+    "quest_declined": {
+      "id": "quest_declined",
+      "type": "SPEECH",
+      "speaker": "Marcus Aurelius",
+      "text": "I understand. If you change your mind, you know where to find me.",
+      "emotion": "NEUTRAL",
+      "autoAdvance": {
+        "enabled": true,
+        "targetNodeId": "greeting",
+        "delaySeconds": 2.0
+      }
+    },
+    "quest_progress": {
+      "id": "quest_progress",
+      "type": "SPEECH",
+      "speaker": "Marcus Aurelius",
+      "text": "Any news from Iron Ridge? I'm running low on materials here.",
+      "emotion": "THOUGHTFUL",
+      "options": [
+        {
+          "id": "opt_still_working",
+          "text": "I'm still working on it.",
+          "targetNodeId": "quest_encourage"
+        },
+        {
+          "id": "opt_back_greeting",
+          "text": "I wanted to ask about something else.",
+          "targetNodeId": "greeting"
+        }
+      ]
+    },
+    "quest_encourage": {
+      "id": "quest_encourage",
+      "type": "SPEECH",
+      "speaker": "Marcus Aurelius",
+      "text": "Good, good. Take your time, but not too much time, eh? Business waits for no one!",
+      "emotion": "NEUTRAL",
+      "autoAdvance": {
+        "enabled": true,
+        "targetNodeId": "greeting",
+        "delaySeconds": 2.0
+      }
+    },
+    "no_quest": {
+      "id": "no_quest",
+      "type": "SPEECH",
+      "speaker": "Marcus Aurelius",
+      "text": "Nothing at the moment, friend. Just the usual smithing work. Check back later!",
+      "emotion": "NEUTRAL",
+      "autoAdvance": {
+        "enabled": true,
+        "targetNodeId": "greeting",
+        "delaySeconds": 2.0
+      }
+    },
+    "iron_ridge_info": {
+      "id": "iron_ridge_info",
+      "type": "SPEECH",
+      "speaker": "Marcus Aurelius",
+      "text": "Iron Ridge has been the primary source of ore for Ravenna for decades. The miners there are good folk - dwarves mostly, led by Foreman Thrain. Something must be seriously wrong for them to stop shipments entirely.",
+      "emotion": "THOUGHTFUL",
+      "options": [
+        {
+          "id": "opt_leave",
+          "text": "I'll find out what's happening.",
+          "targetNodeId": "goodbye"
+        }
+      ]
+    },
+    "gossip": {
+      "id": "gossip",
+      "type": "SPEECH",
+      "speaker": "Marcus Aurelius",
+      "text": "Word is the Eastern Alliance is massing troops near the border. The Guard Captain's been ordering more weapons than usual. Troubling times, friend.",
+      "emotion": "THOUGHTFUL",
+      "textVariants": [
+        "I heard there's bandits operating on the northern road again. Watch yourself if you travel that way.",
+        "The merchants' guild is raising prices again. Bad for business, that.",
+        "Did you hear about the strange lights seen over the old ruins? Gives me the shivers."
+      ],
+      "options": [
+        {
+          "id": "opt_back",
+          "text": "Interesting. I had another question.",
+          "targetNodeId": "greeting"
+        },
+        {
+          "id": "opt_leave",
+          "text": "Thanks for the news. Farewell.",
+          "targetNodeId": "goodbye"
+        }
+      ]
+    },
+    "goodbye": {
+      "id": "goodbye",
+      "type": "EXIT",
+      "speaker": "Marcus Aurelius",
+      "text": "Safe travels, friend. May your blade stay sharp!",
+      "textVariants": [
+        "Farewell! Come back when you need quality steel.",
+        "Until next time! The forge will be here.",
+        "Take care out there!"
+      ],
+      "emotion": "HAPPY",
+      "animation": "farewell_nod"
+    }
+  },
+  "voiceConfig": {
+    "enabled": true,
+    "engine": "ELEVEN_LABS",
+    "voiceId": "voice_roman_male_gruff",
+    "voiceSettings": {
+      "stability": 0.7,
+      "similarityBoost": 0.8,
+      "speed": 0.95
+    },
+    "fallbackToText": true
+  },
+  "localization": {
+    "defaultLocale": "en_US",
+    "availableLocales": ["en_US", "de_DE", "fr_FR", "es_ES"],
+    "localizationKey": "dialogue.npc.imp.rav.001.greeting"
+  },
+  "fallback": {
+    "fallbackText": "The blacksmith seems busy. Try again later."
+  },
+  "metadata": {
+    "author": "Argonath Systems",
+    "createdAt": "2026-01-31T12:00:00Z",
+    "updatedAt": "2026-01-31T12:00:00Z",
+    "tags": ["greeting", "vendor", "blacksmith", "imperium"],
+    "internalNotes": "Main dialogue tree for Marcus the Blacksmith. Includes shop access, repair, crafting (reputation-gated), quest offering, and gossip.",
+    "questId": "QST-IMP-SIDE-015"
+  }
+}
